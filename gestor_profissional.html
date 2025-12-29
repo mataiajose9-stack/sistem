@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gestor de Dinheiro - KZ</title>
+<style>
+    body { 
+        font-family: Arial, sans-serif; 
+        text-align: center; 
+        background: #0e1a2b;
+        margin: 0; 
+        padding: 40px; 
+        color: #fff;
+    }
+    .box{
+        background:#1c2e45;
+        padding:30px;
+        border-radius:15px;
+        width:350px;
+        margin:auto;
+        box-shadow:0 0 15px rgba(0,0,0,0.5);
+    }
+    input { 
+        padding: 12px; 
+        font-size: 18px; 
+        width: 90%; 
+        margin-top: 10px; 
+        border-radius: 10px;
+        border: none;
+        outline:none;
+    }
+    button { 
+        padding: 12px; 
+        width: 140px;
+        font-size: 18px; 
+        margin: 10px 5px; 
+        cursor:pointer;
+        border: none;
+        border-radius: 10px;
+        background:#4CAF50;
+        transition:0.3s;
+    }
+    .remove{ background:#d9534f; }
+    button:hover{ transform: scale(1.05); }
+    h1 { font-size: 28px; margin-bottom:15px; }
+    h2 { margin-top: 25px; font-size:30px; font-weight: bold; }
+    ul { text-align:left; max-height:150px; overflow-y:auto; padding-left:20px; }
+</style>
+</head>
+<body>
+
+<div class="box">
+<h1>💼 Gestor de Dinheiro em KZ</h1>
+
+<input id="valor" type="number" placeholder="Digite o valor" step="0.01"><br>
+
+<button onclick="adicionar()">Adicionar</button>
+<button class="remove" onclick="remover()">Retirar</button>
+
+<h2>Total: <span id="total">0.00</span> KZ</h2>
+
+<h3>Histórico</h3>
+<ul id="historico"></ul>
+</div>
+
+<script>
+let total = parseFloat(localStorage.getItem("saldo_kz")) || 0;
+let historico = JSON.parse(localStorage.getItem("historico_kz")) || [];
+atualizar();
+
+function adicionar(){
+    let v = parseFloat(document.getElementById("valor").value);
+    if(!isNaN(v) && v > 0){
+        total += v;
+        historico.push({tipo: 'Adicionado', valor: v, data: new Date().toLocaleString()});
+        salvar();
+    } else { alert("Digite um valor válido!"); }
+}
+
+function remover(){
+    let v = parseFloat(document.getElementById("valor").value);
+    if(!isNaN(v) && v > 0){
+        total -= v;
+        if(total < 0) total = 0;
+        historico.push({tipo: 'Retirado', valor: v, data: new Date().toLocaleString()});
+        salvar();
+    } else { alert("Digite um valor válido para retirar!"); }
+}
+
+function salvar(){
+    localStorage.setItem("saldo_kz", total);
+    localStorage.setItem("historico_kz", JSON.stringify(historico));
+    atualizar();
+}
+
+function atualizar(){
+    document.getElementById("total").innerText = total.toFixed(2);
+    document.getElementById("valor").value = "";
+    const lista = document.getElementById("historico");
+    lista.innerHTML = '';
+    historico.slice().reverse().forEach(item => {
+        const li = document.createElement('li');
+        li.innerText = `${item.data} - ${item.tipo}: ${item.valor.toFixed(2)} KZ`;
+        lista.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
